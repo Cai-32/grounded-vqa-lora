@@ -1,0 +1,8 @@
+.venv/
+.runtime/
+data/
+models/
+runs/
+__pycache__/
+*.pyc
+.env
