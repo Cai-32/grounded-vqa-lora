@@ -36,15 +36,16 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data", type=Path, default=Path("data/dev.jsonl"))
     p.add_argument("--out", type=Path, default=Path("runs/dev-review.html"))
-    p.add_argument("--compare", nargs=2, type=Path, metavar=("BASE", "LORA"))
+    p.add_argument("--compare", nargs=2, type=Path, metavar=("RUN_A", "RUN_B"))
+    p.add_argument("--labels", nargs=2, default=("Base", "LoRA"))
     args = p.parse_args()
     args.out.parent.mkdir(parents=True, exist_ok=True)
     rows = [json.loads(s) for s in args.data.read_text(encoding="utf-8").splitlines()]
     runs = []
-    for label, path in zip(("Base", "LoRA"), args.compare or []):
+    for label, path in zip(args.labels, args.compare or []):
         predictions = load_predictions(path)
         _, details = evaluate(rows, predictions)
-        runs.append((label, predictions, {d["id"]: d for d in details}))
+        runs.append((html.escape(label), predictions, {d["id"]: d for d in details}))
     cards = []
     for row in sorted(rows, key=lambda r: (r.get("pair_id", r["id"]), r["id"])):
         path = args.data.parent / row["image"]
