@@ -27,7 +27,7 @@ def bbox(obj, width, height):
     return [max(0, x), max(0, y), min(width, x + w), min(height, y + h)]
 
 
-def candidates(iid, graph):
+def candidates(iid, graph, *, same_answer=False):
     groups = {}
     objects = graph["objects"]
     width, height = graph["width"], graph["height"]
@@ -84,7 +84,7 @@ def candidates(iid, graph):
         if (
             len(group) == 2
             and len(rows) == 2
-            and rows[0]["answer"] != rows[1]["answer"]
+            and (rows[0]["answer"] == rows[1]["answer"]) == same_answer
         ):
             for row in rows:
                 row["pair_id"] = f"{iid}-{name}-{kind}"
